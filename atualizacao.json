@@ -1,0 +1,12 @@
+{
+ "versao": 1,
+ "arquivos": [
+  "sistema/iniciar.py",
+  "sistema/servidor.py",
+  "sistema/ui/app.css",
+  "sistema/ui/app.js",
+  "sistema/ui/honorarios.ico",
+  "sistema/ui/index.html",
+  "sistema/ui/logo_cristal.svg"
+ ]
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honorários · Cristal Contabilidade</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside class="lateral">
+  <div class="marca">
+    <img src="logo_cristal.svg" alt="" onerror="this.style.display='none'">
+    <div><div class="marca-nome">Honorários</div><div class="marca-sub" id="sub">Cristal Contabilidade</div></div>
+  </div>
+  <label class="grupo-box"><span>Grupo de clientes</span>
+    <select id="grupoSel" aria-label="Grupo de clientes"></select></label>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <div class="sec-rot">Controle</div>
+    <button class="aba ativa" data-aba="mes"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Folha do mês</button>
+    <button class="aba" data-aba="abertos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>Quem deve</button>
+    <div class="sec-rot">Cadastros</div>
+    <button class="aba" data-aba="empresas"><svg viewBox="0 0 24 24"><path d="M4 20V8l6-3v15M10 20V5l10 4v11M4 20h16M13 11h4M13 15h4"/></svg>Empresas</button>
+    <div class="sec-rot">Sistema</div>
+    <button class="aba" data-aba="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Configurações</button>
+  </nav>
+  <div class="lateral-pe">Cristal Contabilidade<br><span>Controle de honorários</span></div>
+</aside>
+
+<main>
+  <!-- ============ FOLHA DO MES ============ -->
+  <section class="painel" id="aba-mes">
+    <div class="barra">
+      <div class="seletor">
+        <button class="btn-icone" id="mesAnt" aria-label="Mês anterior">‹</button>
+        <div class="mes-titulo"><span class="rot">Referente a</span><strong id="mesTxt">—</strong></div>
+        <button class="btn-icone" id="mesProx" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="filtros">
+        <input id="busca" type="search" placeholder="Buscar empresa…">
+        <label class="marcar"><input type="checkbox" id="soFalta"> Só quem falta pagar</label>
+        <div class="menu-plan">
+          <button class="btn planilha" id="btnPlanilha">Gerar planilha ▾</button>
+          <div class="menu" id="menuPlan" hidden>
+            <div class="menu-tit">PDF para imprimir ou enviar</div>
+            <button data-plan="mes" data-fmt="pdf">Deste mês (honorário e 13º)</button>
+            <button data-plan="abertos" data-fmt="pdf">Quem está devendo</button>
+            <button data-plan="empresas" data-fmt="pdf">Empresas e valores</button>
+            <div class="menu-tit">Excel</div>
+            <button data-plan="mes">Deste mês (honorário e 13º)</button>
+            <button data-plan="abertos">Quem está devendo (todos os meses)</button>
+            <button data-plan="empresas">Lista de empresas e valores</button>
+            <hr>
+            <button data-imprimir>Imprimir esta tela <small>Ctrl+P</small></button>
+            <button data-plan="pasta">Abrir pasta das planilhas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card"><span>Total do mês</span><strong id="cPrev">0,00</strong><small id="cPrevN"></small></div>
+      <div class="card ok"><span>Já recebido</span><strong id="cRec">0,00</strong><small id="cRecN"></small></div>
+      <div class="card atraso"><span>Falta receber</span><strong id="cAb">0,00</strong><small id="cAbN"></small></div>
+    </div>
+    <div class="aviso-gerar" id="avisoGerar" hidden>
+      <span id="avisoGerarTxt"></span>
+      <button class="btn" id="btnGerar">Lançar o mês</button>
+    </div>
+    <p class="dica">Clique em <b>Marcar OK</b> quando a empresa pagar. Pagou só uma parte ou quer o recibo? Clique no nome da empresa.</p>
+    <div class="folha">
+      <table class="tabela folha-mes" id="tabMes">
+        <thead><tr><th>Empresa</th><th class="num">Honorário</th><th class="col13 num">13º</th><th class="num">Falta</th><th class="col-obs">Observação</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td>TOTAL</td><td class="num" id="tHon"></td><td class="col13 num" id="t13"></td><td class="num" id="tFalta"></td><td></td></tr></tfoot>
+      </table>
+      <p class="vazio" id="mesVazio" hidden></p>
+    </div>
+    <div class="rodape-acoes">
+      <button class="btn-link" id="btn13">Lançar 13º do ano</button>
+      <button class="btn-link" id="btnAvulso">Lançar para uma empresa</button>
+      <button class="btn-link" id="btnPastaRecibos">Pasta dos recibos</button>
+      <button class="btn-link perigo" id="btnDesmarcarTodos">Desmarcar todos os pagamentos deste mês</button>
+    </div>
+  </section>
+
+  <!-- ============ EM ABERTO ============ -->
+  <section class="painel" id="aba-abertos" hidden>
+    <div class="barra"><h2>Quem está devendo <small id="abResumo"></small></h2><div class="filtros"><input id="buscaAb" type="search" placeholder="Buscar empresa…"><button class="btn planilha" data-plan="abertos" data-fmt="pdf">Gerar PDF</button><button class="btn planilha" data-plan="abertos">Excel</button></div></div>
+    <div class="folha"><table class="tabela" id="tabAb">
+      <thead><tr><th>Empresa</th><th>O que está em aberto</th><th class="num">Total</th><th>Atraso</th><th>Cobrar</th></tr></thead><tbody></tbody></table>
+      <p class="vazio" id="abVazio" hidden>Ninguém devendo. 🎉</p></div>
+  </section>
+
+  <!-- ============ EMPRESAS ============ -->
+  <section class="painel" id="aba-empresas" hidden>
+    <div class="barra"><h2>Empresas <small id="empResumo"></small></h2>
+      <div class="filtros"><input id="buscaEmp" type="search" placeholder="Buscar empresa…">
+        <button class="btn-link" data-plan="empresas" data-fmt="pdf">Gerar PDF</button><button class="btn-link" data-plan="empresas">Excel</button><button class="btn-link" id="btnReajuste">Reajuste…</button><button class="btn" id="btnNovaEmp">+ Empresa</button></div></div>
+    <div class="folha"><table class="tabela" id="tabEmp">
+      <thead><tr><th>Empresa</th><th>Contato</th><th>WhatsApp / e-mail</th><th class="num">Honorário</th><th>Situação</th><th></th></tr></thead><tbody></tbody></table></div>
+    <details class="historico"><summary>Histórico de reajustes</summary><div id="histReaj"></div></details>
+  </section>
+
+  <!-- ============ CONFIG ============ -->
+  <section class="painel" id="aba-config" hidden>
+    <div class="folha form-config">
+      <h2>Dados do escritório (saem no recibo)</h2>
+      <div class="linha3">
+        <label class="campo">Nome<input id="cfEsc"></label>
+        <label class="campo">CNPJ<input id="cfCnpj"></label>
+        <label class="campo">Cidade<input id="cfCid"></label>
+      </div>
+      <div class="linha3">
+        <label class="campo">Vencimento do honorário (dia do mês seguinte)<input id="cfDia" type="number" min="1" max="28"></label>
+        <label class="campo">Vencimento do 13º (dia de dezembro)<input id="cfDia13" type="number" min="1" max="31"></label>
+        <label class="campo">Chave PIX (vai na cobrança)<input id="cfPix"></label>
+      </div>
+      <label class="campo">Forma de pagamento do "Marcar OK"<select id="cfForma"><option>PIX</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>Cartão</option></select></label>
+      <label class="campo">Mensagem de cobrança <small>— use {contato}, {itens}, {total}, {pix}, {escritorio}</small><textarea id="cfMsg" rows="4"></textarea></label>
+      <div class="rodape-acoes"><button class="btn" id="btnSalvarCfg">Salvar</button></div>
+      <p class="dica">Os dados ficam em <b>sistema\dados\honorarios.json</b>, com uma cópia de segurança por dia em <b>sistema\dados\backup</b>. Os recibos ficam na pasta <b>Recibos</b>.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DIALOGOS ============ -->
+<dialog id="dlgPagar"><form method="dialog" class="dlg">
+  <h3>Registrar pagamento</h3>
+  <p id="pgInfo" class="dica"></p>
+  <div class="linha3">
+    <label class="campo">Valor<input id="pgValor" inputmode="decimal" required></label>
+    <label class="campo">Data<input id="pgData" type="date" required></label>
+    <label class="campo">Forma<select id="pgForma"><option>PIX</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option><option>Cartão</option><option>Cheque</option></select></label>
+  </div>
+  <label class="marcar"><input type="checkbox" id="pgRecibo" checked> Gerar recibo em PDF</label>
+  <div class="dlg-pe"><button value="cancel" formnovalidate class="btn-link">Cancelar</button><button value="ok" class="btn">Confirmar pagamento</button></div>
+</form></dialog>
+
+<dialog id="dlgLanc"><form method="dialog" class="dlg">
+  <h3 id="lcTitulo">Lançamento</h3>
+  <div id="lcPagos"></div>
+  <div class="cartao-topo"><span class="dica" id="lcFalta"></span><button type="button" class="btn" id="lcReceber">Registrar pagamento / recibo</button></div>
+  <div class="linha3">
+    <label class="campo">Valor<input id="lcValor" inputmode="decimal"></label>
+    <label class="campo">Vencimento<input id="lcVenc" type="date"></label>
+    <span></span>
+  </div>
+  <label class="campo">Observação<input id="lcObs"></label>
+  <div class="dlg-pe"><button value="excluir" formnovalidate class="btn-link perigo" id="lcExcluir">Excluir lançamento</button><span class="esp"></span><button value="cancel" formnovalidate class="btn-link">Fechar</button><button value="ok" class="btn">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgEmp"><form method="dialog" class="dlg">
+  <h3 id="empTitulo">Empresa</h3>
+  <label class="campo">Nome<input id="emNome" required></label>
+  <div class="linha3">
+    <label class="campo">Contato (pessoa)<input id="emContato"></label>
+    <label class="campo">CNPJ / CPF<input id="emCnpj"></label>
+    <label class="campo">Honorário mensal (R$)<input id="emValor" inputmode="decimal" required></label>
+  </div>
+  <div class="linha3">
+    <label class="campo">WhatsApp (com DDD)<input id="emZap" inputmode="tel" placeholder="65 99999-9999"></label>
+    <label class="campo">E-mail<input id="emEmail" type="email"></label>
+    <label class="marcar alinha"><input type="checkbox" id="emAtivo" checked> Ativa (paga honorário)</label>
+  </div>
+  <div class="linha3">
+    <label class="campo">Grupo<select id="emGrupo"></select></label>
+    <label class="campo" style="grid-column: span 2">Observação<input id="emObs"></label>
+  </div>
+  <div class="dlg-pe"><button value="excluir" formnovalidate class="btn-link perigo" id="emExcluir">Excluir</button><span class="esp"></span><button value="cancel" formnovalidate class="btn-link">Cancelar</button><button value="ok" class="btn">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgAvulso"><form method="dialog" class="dlg">
+  <h3>Lançar para uma empresa</h3>
+  <label class="campo">Empresa<select id="avEmp"></select></label>
+  <div class="linha3">
+    <label class="campo">Tipo<select id="avTipo"><option value="hon">Honorário do mês</option><option value="13">13º</option></select></label>
+    <label class="campo">Competência<input id="avComp" type="month"></label>
+    <label class="campo">Valor<input id="avValor" inputmode="decimal" placeholder="o do cadastro"></label>
+  </div>
+  <div class="dlg-pe"><button value="cancel" formnovalidate class="btn-link">Cancelar</button><button value="ok" class="btn">Lançar</button></div>
+</form></dialog>
+
+<dialog id="dlgReaj"><form method="dialog" class="dlg">
+  <h3>Reajuste de honorários</h3>
+  <div class="linha3">
+    <label class="campo">Percentual (%)<input id="rjPct" inputmode="decimal" placeholder="ex.: 5,5" required></label>
+    <label class="campo">A partir da competência<input id="rjDesde" type="month" required></label>
+    <label class="marcar alinha"><input type="checkbox" id="rjArred"> Arredondar para reais inteiros</label>
+  </div>
+  <div class="cartao-topo"><span class="dica">Empresas (só as ativas)</span><span><button type="button" class="btn-link" id="rjTodas">Todas</button><button type="button" class="btn-link" id="rjNenhuma">Nenhuma</button></span></div>
+  <div class="lista-marcar" id="rjLista"></div>
+  <p class="dica" id="rjPrevia"></p>
+  <div class="dlg-pe"><button value="cancel" formnovalidate class="btn-link">Cancelar</button><button value="ok" class="btn">Aplicar reajuste</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

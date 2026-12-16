@@ -1,0 +1,3 @@
+sistema/dados/
+*.exe
+__pycache__/
